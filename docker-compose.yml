@@ -1,0 +1,23 @@
+# Local development database. Run the backend and frontend with `go run` / `npm run dev`
+# (see README), or the whole app with: docker compose --profile app up --build
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: chesser
+      POSTGRES_PASSWORD: chesser
+      POSTGRES_DB: chesser
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  app:
+    profiles: [app]
+    build: .
+    environment:
+      DATABASE_URL: postgres://chesser:chesser@db:5432/chesser?sslmode=disable
+      BASE_URL: http://localhost:8080
+    ports: ["8080:8080"]
+    depends_on: [db]
+
+volumes:
+  pgdata:
