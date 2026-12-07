@@ -11,7 +11,7 @@ automatic pairing, results, and club-wide messaging by email or WhatsApp.
 
 | Club admins | Members |
 |---|---|
-| Invite members by shareable link or by email | View / edit / delete own profile |
+| Invite members by shareable link or by email | View / edit / delete own profile, reset a forgotten password by email |
 | Create members (with optional invitation to claim the account) | See own tournament results, download as CSV |
 | Create Swiss tournaments, register players, pair rounds, enter results | See tournament pairings and standings |
 | Send emails / WhatsApp messages to all or selected members | Opt in/out of email and WhatsApp |
@@ -101,7 +101,7 @@ All endpoints are under `/api`. State-changing requests need the header `X-Reque
 (CSRF protection); authentication uses an HttpOnly session cookie.
 
 ```
-POST /auth/register | /auth/login | /auth/logout
+POST /auth/register | /auth/login | /auth/logout | /auth/forgot-password | /auth/reset-password
 GET|PUT|DELETE /me     PUT /me/password     GET /me/results(.csv)
 GET /invites/{token}   POST /invites/{token}/accept
 /clubs/{id}: members, invites, tournaments (+ players, rounds, games, finish, standings.csv), messages
@@ -111,7 +111,7 @@ See `backend/internal/api/server.go` for the full route list.
 
 ## Next steps / ideas
 
-- Password reset by email, email verification
+- Email verification for self-registered accounts
 - More tournament systems (round robin, knockout), FIDE-certified pairing engine adapter
 - PDF exports, crosstable view, rating calculation / Swiss Chess Federation (SSB) rating import
 - Translations (de/fr/it), mobile-friendly result entry by players

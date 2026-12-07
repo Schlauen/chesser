@@ -20,16 +20,18 @@ import (
 )
 
 type Server struct {
-	db       *pgxpool.Pool
-	cfg      config.Config
-	mailer   notify.Mailer
-	whatsapp *notify.WhatsApp
-	limiter  *rateLimiter
-	bg       context.Context // lifetime of background jobs (message sending)
+	db           *pgxpool.Pool
+	cfg          config.Config
+	mailer       notify.Mailer
+	whatsapp     *notify.WhatsApp
+	limiter      *rateLimiter    // login attempts per email
+	resetLimiter *rateLimiter    // password reset requests per email
+	bg           context.Context // lifetime of background jobs (message sending)
 }
 
 func New(bg context.Context, db *pgxpool.Pool, cfg config.Config, mailer notify.Mailer, wa *notify.WhatsApp) *Server {
-	return &Server{db: db, cfg: cfg, mailer: mailer, whatsapp: wa, limiter: newRateLimiter(10, 10*time.Minute), bg: bg}
+	return &Server{db: db, cfg: cfg, mailer: mailer, whatsapp: wa, limiter: newRateLimiter(10, 10*time.Minute),
+		resetLimiter: newRateLimiter(3, time.Hour), bg: bg}
 }
 
 func (s *Server) Handler() http.Handler {
@@ -45,6 +47,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/register", h(s.handleRegister))
 	mux.HandleFunc("POST /api/auth/login", h(s.handleLogin))
 	mux.HandleFunc("POST /api/auth/logout", h(s.handleLogout))
+	mux.HandleFunc("POST /api/auth/forgot-password", h(s.handleForgotPassword))
+	mux.HandleFunc("POST /api/auth/reset-password", h(s.handleResetPassword))
 
 	// Own profile and results
 	mux.HandleFunc("GET /api/me", h(s.authed(s.handleMe)))

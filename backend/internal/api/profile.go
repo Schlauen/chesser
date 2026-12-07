@@ -114,6 +114,9 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request, u 
 	if err != nil {
 		return err
 	}
+	if _, err := s.db.Exec(r.Context(), `DELETE FROM password_resets WHERE user_id=$1 AND used_at IS NULL`, u.ID); err != nil {
+		return err
+	}
 	return writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 

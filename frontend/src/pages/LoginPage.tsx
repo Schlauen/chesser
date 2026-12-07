@@ -31,6 +31,7 @@ export default function LoginPage() {
         <Field label="Email"><input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Field label="Password"><input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         <button className="primary" disabled={busy}>Log in</button>
+        <p className="muted"><Link to="/forgot-password">Forgot your password?</Link></p>
         {config?.allowRegistration && <p className="muted">New club? <Link to="/register">Register your club</Link></p>}
       </form>
     </div>
